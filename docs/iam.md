@@ -10,7 +10,7 @@
 | API 호출 | 사이트를 쓰는 사람 (브라우저) | IAM 인증 없음. 대신 CORS 출처 검사, 초당 한도(제출 50 · 조회 60), 하루 한도, 재생성 · 조회는 관리 토큰(DB 에는 SHA-256 해시만) |
 | 화면 파일 | CloudFront | 웹 버킷은 비공개. CloudFront OAC 만 읽기 (S3 직접 접근은 403) |
 | 함수 실행 | Lambda 실행 역할 3개 | 아래 표 |
-| 배포 | IAM 사용자 `agent-folder-deploy-hakjun` (`aws configure --profile agent-folder`) | CloudFormation · SAM 배포에 필요한 권한. **Budgets 생성은 명시적 거부** → 예산 알림을 끄고 배포(`MonthlyBudgetUsd=0`) |
+| 배포 | IAM 사용자 `agent-folder-deploy-hakjun` (`aws configure --profile agent-folder`) | CloudFormation · SAM 배포에 필요한 권한. **Budgets 생성은 명시적 거부** → 템플릿의 예산 알림은 끄고 배포(`MonthlyBudgetUsd=0`), 계정 주인이 콘솔에서 월 5달러 예산을 따로 만듦 |
 
 ## generate-folder (접수) — `GenerateFolderRole`
 

@@ -40,14 +40,14 @@
 | Claude 는 Gemini 가 끝내 실패할 때만 | 두 번째 AI 비용 | `FallbackProvider` |
 | 30일 수명 주기 · TTL, 로그 30일 | 저장 비용 누적 | `RetentionDays` · `LogRetentionDays` |
 | 하루 한도 80% 경보 등 CloudWatch 경보 5개 → 메일 | 몰림 · 소진을 미리 알림 | `AlarmEmail` |
-| 월 예산 알림 10달러 | 계정 비용 초과 | `MonthlyBudgetUsd` — 배포 계정 권한이 막혀 0 으로 끄고 배포, 콘솔에서 따로 생성 |
+| 월 예산 알림 5달러 (실제 85% · 100%, 예상 100% → 메일) | 계정 비용 초과 | 템플릿의 `MonthlyBudgetUsd` 는 배포 계정 권한이 막혀 0 으로 끄고, 계정 주인이 콘솔에 만든 예산 `My Monthly Cost Budget` 을 씀 |
 | 발표 후 스택 · 비밀 전체 삭제 | 남은 자원 비용 | README "자원 정리" |
 
 ## 실측 (Cost Explorer)
 
 | 기간 | AWS | Gemini | Claude | 합계 | 확인한 날 |
 |---|---|---|---|---|---|
-| 2026-11 ~ 12 | [$__] | [$__] | [$__] | [$__] | [__] |
+| 2026-12 (1~12일) | 0.229달러 (월말 예상 0.877달러) | [$__] | [$__] | [$__] | 2026-12-12 |
 
 AWS 는 콘솔 Billing → Cost Explorer(서비스별 보기), Gemini 는 Google AI Studio 사용량, Claude 는
 Claude Console 사용량 화면에서 확인한다.
