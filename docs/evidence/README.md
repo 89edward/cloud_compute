@@ -17,4 +17,5 @@
 - [ ] 저장 · 조회: DynamoDB 콘솔의 요청 항목 (status · mode · modelId · promptVersion)
 - [ ] CloudWatch 경보 5개 목록
 - [ ] 동시 100건 부하 시험 결과 화면
+- [ ] Budgets 화면 (월 5달러 예산, 알림 3종)
 - [ ] Cost Explorer 서비스별 비용
