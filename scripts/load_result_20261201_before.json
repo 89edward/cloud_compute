@@ -1,0 +1,1490 @@
+{
+  "label": "before",
+  "api": "https://x2ww1krkfi.execute-api.ap-northeast-2.amazonaws.com/prod",
+  "ranAt": "2026-12-01T09:33:08Z",
+  "generationsUsed": 140,
+  "stages": [
+    {
+      "concurrency": 10,
+      "wallSeconds": 17.69,
+      "counts": {
+        "completed": 10,
+        "fallback": 0,
+        "ai": 10,
+        "failed": 0,
+        "timeout": 0,
+        "post429": 0,
+        "post5xx": 0,
+        "postOther": 0,
+        "pollThrottled": 0
+      },
+      "secondsToLink": {
+        "median": 11.26,
+        "p95": 17.69,
+        "max": 17.69
+      },
+      "records": [
+        {
+          "index": 0,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 11.51,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 1,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 10.82,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 2,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 17.69,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 3,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 9.76,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 4,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 12.51,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 5,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 13.71,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 6,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 11.01,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 7,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 13.42,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 8,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 8.66,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 9,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 7.57,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        }
+      ]
+    },
+    {
+      "concurrency": 30,
+      "wallSeconds": 14.47,
+      "counts": {
+        "completed": 28,
+        "fallback": 0,
+        "ai": 28,
+        "failed": 0,
+        "timeout": 0,
+        "post429": 2,
+        "post5xx": 0,
+        "postOther": 0,
+        "pollThrottled": 0
+      },
+      "secondsToLink": {
+        "median": 10.5,
+        "p95": 13.81,
+        "max": 14.47
+      },
+      "records": [
+        {
+          "index": 0,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 12.19,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 1,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 9.59,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 2,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 10.43,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 3,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 11.9,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 4,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 10.62,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 5,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 7.09,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 6,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 13.14,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 7,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 9.43,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 8,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 10.78,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 9,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 8.69,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 10,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 10.39,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 11,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 6.78,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 12,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 9.68,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 13,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 9.92,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 14,
+          "postStatus": 429,
+          "finalStatus": null,
+          "mode": null,
+          "seconds": 0.06,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 15,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 10.58,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 16,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 10.13,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 17,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 10.58,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 18,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 14.47,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 19,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 6.62,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 20,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 10.61,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 21,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 13.81,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 22,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 10.22,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 23,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 9.47,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 24,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 7.74,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 25,
+          "postStatus": 429,
+          "finalStatus": null,
+          "mode": null,
+          "seconds": 0.06,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 26,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 11.51,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 27,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 11.38,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 28,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 11.29,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 29,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 11.59,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        }
+      ]
+    },
+    {
+      "concurrency": 100,
+      "wallSeconds": 16.38,
+      "counts": {
+        "completed": 78,
+        "fallback": 0,
+        "ai": 78,
+        "failed": 0,
+        "timeout": 0,
+        "post429": 22,
+        "post5xx": 0,
+        "postOther": 0,
+        "pollThrottled": 0
+      },
+      "secondsToLink": {
+        "median": 10.7,
+        "p95": 15.38,
+        "max": 16.05
+      },
+      "records": [
+        {
+          "index": 0,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 11.27,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 1,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 15.38,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 2,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 9.21,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 3,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 14.31,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 4,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 9.76,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 5,
+          "postStatus": 429,
+          "finalStatus": null,
+          "mode": null,
+          "seconds": 0.4,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 6,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 9.6,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 7,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 14.09,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 8,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 15.2,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 9,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 10.92,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 10,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 11.3,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 11,
+          "postStatus": 429,
+          "finalStatus": null,
+          "mode": null,
+          "seconds": 0.1,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 12,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 9.61,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 13,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 12.52,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 14,
+          "postStatus": 429,
+          "finalStatus": null,
+          "mode": null,
+          "seconds": 0.11,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 15,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 13.23,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 16,
+          "postStatus": 429,
+          "finalStatus": null,
+          "mode": null,
+          "seconds": 0.11,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 17,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 10.23,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 18,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 8.49,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 19,
+          "postStatus": 429,
+          "finalStatus": null,
+          "mode": null,
+          "seconds": 0.1,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 20,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 9.0,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 21,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 10.44,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 22,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 7.39,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 23,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 7.29,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 24,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 7.61,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 25,
+          "postStatus": 429,
+          "finalStatus": null,
+          "mode": null,
+          "seconds": 0.11,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 26,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 10.87,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 27,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 8.1,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 28,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 15.92,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 29,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 6.6,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 30,
+          "postStatus": 429,
+          "finalStatus": null,
+          "mode": null,
+          "seconds": 0.09,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 31,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 9.71,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 32,
+          "postStatus": 429,
+          "finalStatus": null,
+          "mode": null,
+          "seconds": 0.09,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 33,
+          "postStatus": 429,
+          "finalStatus": null,
+          "mode": null,
+          "seconds": 0.1,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 34,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 7.27,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 35,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 9.19,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 36,
+          "postStatus": 429,
+          "finalStatus": null,
+          "mode": null,
+          "seconds": 0.1,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 37,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 8.66,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 38,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 10.0,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 39,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 14.42,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 40,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 15.27,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 41,
+          "postStatus": 429,
+          "finalStatus": null,
+          "mode": null,
+          "seconds": 0.1,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 42,
+          "postStatus": 429,
+          "finalStatus": null,
+          "mode": null,
+          "seconds": 0.08,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 43,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 13.07,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 44,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 16.05,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 45,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 9.42,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 46,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 14.51,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 47,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 10.18,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 48,
+          "postStatus": 429,
+          "finalStatus": null,
+          "mode": null,
+          "seconds": 0.09,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 49,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 11.34,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 50,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 10.88,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 51,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 12.19,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 52,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 13.38,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 53,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 15.78,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 54,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 11.41,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 55,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 10.51,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 56,
+          "postStatus": 429,
+          "finalStatus": null,
+          "mode": null,
+          "seconds": 0.1,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 57,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 9.56,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 58,
+          "postStatus": 429,
+          "finalStatus": null,
+          "mode": null,
+          "seconds": 0.09,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 59,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 8.52,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 60,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 10.33,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 61,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 10.74,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 62,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 10.76,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 63,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 10.28,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 64,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 8.92,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 65,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 7.37,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 66,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 10.16,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 67,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 14.96,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 68,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 9.11,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 69,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 10.66,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 70,
+          "postStatus": 429,
+          "finalStatus": null,
+          "mode": null,
+          "seconds": 0.08,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 71,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 12.85,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 72,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 9.65,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 73,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 10.33,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 74,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 10.22,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 75,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 14.54,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 76,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 9.41,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 77,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 11.72,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 78,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 10.95,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 79,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 9.54,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 80,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 14.27,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 81,
+          "postStatus": 429,
+          "finalStatus": null,
+          "mode": null,
+          "seconds": 0.06,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 82,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 13.2,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 83,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 10.24,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 84,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 10.12,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 85,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 11.68,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 86,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 8.89,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 87,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 11.21,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 88,
+          "postStatus": 429,
+          "finalStatus": null,
+          "mode": null,
+          "seconds": 0.09,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 89,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 13.86,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 90,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 14.09,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 91,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 13.55,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 92,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 9.54,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 93,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 11.51,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 94,
+          "postStatus": 429,
+          "finalStatus": null,
+          "mode": null,
+          "seconds": 0.08,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 95,
+          "postStatus": 429,
+          "finalStatus": null,
+          "mode": null,
+          "seconds": 0.07,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 96,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 14.09,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 97,
+          "postStatus": 200,
+          "finalStatus": "COMPLETED",
+          "mode": "ai",
+          "seconds": 14.46,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 98,
+          "postStatus": 429,
+          "finalStatus": null,
+          "mode": null,
+          "seconds": 0.08,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        },
+        {
+          "index": 99,
+          "postStatus": 429,
+          "finalStatus": null,
+          "mode": null,
+          "seconds": 0.08,
+          "polls": 0,
+          "pollThrottled": 0,
+          "error": null
+        }
+      ]
+    }
+  ],
+  "cloudwatch": {
+    "window": "2026-12-01T09:09Z~09:34Z",
+    "apiGateway": {
+      "4xx": 4.0,
+      "5xx": 0.0,
+      "latencyAvgMs": 9848
+    },
+    "generateFolder": {
+      "durationMaxMs": 16601,
+      "concurrentExecutionsMax": 78,
+      "throttles": 0,
+      "errors": 0,
+      "invocations": 95
+    },
+    "note": "API Gateway 의 4xx 지표는 경로 한도로 끊긴 429 를 전부 집계하지 않는다. 429 건수는 부하 시험 스크립트가 직접 센 값(stages[].counts.post429)이 정확하다."
+  }
+}

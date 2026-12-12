@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>워크스페이스 · acp-term</title>
+    <!--
+      주소가 /workspace 로 끝나면(슬래시 없이) 상대 경로는 사이트 뿌리에서 풀립니다.
+      그래서 파일 주소를 절대 경로로 적습니다.
+    -->
+    <link rel="stylesheet" href="/vendor/xterm.css" />
+    <link rel="stylesheet" href="/workspace/workspace.css" />
+  </head>
+  <body>
+    <!--
+      연결 입구 (U-1). 브릿지 창(start.cmd)에 뜬 6자리 코드를 넣어야 붙습니다.
+      붙기 전에는 이 화면만 보이고, 붙으면 숨습니다.
+    -->
+    <div id="gate" class="gate">
+      <div class="gate-card">
+        <h1>내 PC 에 연결</h1>
+        <p class="gate-lead">
+          받은 폴더의 <code>acp-term/start.cmd</code> 를 실행하면 창에 6자리 연결 코드가 뜹니다.
+          그 코드를 넣어 주세요.
+        </p>
+        <label class="gate-field">
+          <span>연결 코드</span>
+          <input id="gate-token" type="text" inputmode="latin" autocomplete="off"
+                 maxlength="6" spellcheck="false" placeholder="예: 3f9a1c" />
+        </label>
+        <label class="gate-field">
+          <span>포트</span>
+          <input id="gate-port" type="text" inputmode="numeric" value="18888" />
+        </label>
+        <button id="gate-connect" class="btn btn-accent" type="button">연결</button>
+        <p id="gate-msg" class="gate-msg" hidden></p>
+        <div id="gate-update" class="update-bar in-gate" hidden>
+          <div class="update-box">
+              <p><strong>이 폴더의 연결 프로그램이 예전 버전입니다.</strong>
+                새 PowerShell 창을 열고 아래 명령을 붙여 넣으면, 자료 · 대화 기록 · md 파일은 그대로 두고
+                연결 프로그램만 바꾼 뒤 다시 켭니다. 새 창에 뜬 연결 코드를 넣으면 새 기능을 쓸 수 있습니다.</p>
+              <div class="update-cmd"><code class="update-code"></code><button type="button" class="btn small update-copy">복사</button></div>
+            </div>
+        </div>
+        <ul class="gate-tips">
+          <li>처음 한 번은 연결 프로그램을 설치하느라 조금 걸립니다.</li>
+          <li>브라우저가 "로컬 네트워크 접근" 을 물으면 허용해 주세요.</li>
+          <li>대화와 파일은 이 브라우저와 내 PC 사이에서만 오갑니다.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="app">
+      <!-- ============================================ 얇은 머리 막대 (X-3) -->
+      <header class="topbar">
+        <button id="toggle-convos" class="icon" type="button" title="최근 대화 접기/펴기" aria-label="최근 대화 접기/펴기">☰</button>
+
+        <code id="cwd" class="cwd" title="작업 폴더">-</code>
+        <span id="status" class="tag">연결 중…</span>
+
+        <div class="tabs" role="tablist">
+          <button id="tab-chat" class="tab is-active" type="button" data-panel="chat">채팅</button>
+          <button id="tab-term" class="tab" type="button" data-panel="term">터미널</button>
+        </div>
+
+        <span class="sep" aria-hidden="true"></span>
+
+        <button class="btn" data-switch="claude-code" disabled>Claude</button>
+        <button class="btn" data-switch="codex" disabled>Codex</button>
+        <button class="btn" data-switch="gemini-cli" disabled>Gemini</button>
+        <button id="save" class="btn" disabled>저장</button>
+        <!-- 2026-12-06: AI 가 따르는 지침(md) 보기 · 덧붙이기. 화면 전체가 지침 화면으로 바뀝니다. -->
+        <button id="guide-open" class="btn" type="button" title="AI 가 따르는 지침을 보고 덧붙입니다" hidden>지침 수정</button>
+        <!-- 2026-12-06: AI 가 알려 주는 모델 · 생각 수준 고르기. 알려 주지 않으면 숨긴다. -->
+        <span id="config" class="config" hidden></span>
+
+        <span class="spacer"></span>
+        <span id="who" class="who"></span>
+        <button id="reconnect" class="btn btn-accent" hidden>다시 연결</button>
+        <button id="unfold" class="btn small fold-btn" type="button" title="미리보기 펼치기" hidden>◂ 미리보기 펼치기</button>
+      </header>
+
+      <!-- 지침 수정 화면 (2026-12-06). 열면 작업 화면 전체가 이 화면으로 바뀝니다. -->
+      <section id="guide-page" class="guide-page" hidden>
+        <div class="guide-head">
+          <button id="guide-back" class="btn" type="button">← 대화로 돌아가기</button>
+          <h1>지침 수정</h1>
+          <span class="spacer"></span>
+          <button id="guide-reset" class="btn" type="button">저장 전으로 되돌리기</button>
+          <button id="guide-save" class="btn btn-accent" type="button">저장</button>
+        </div>
+        <div class="guide-wrap">
+          <div id="guide-files" class="guide-files" role="tablist"></div>
+          <p id="guide-hint" class="guide-hint">
+            회색 글은 폴더를 만들 때 들어간 <b>기본 지침</b>이라 바꿀 수 없습니다.
+            소제목마다 <b>덧붙일 내용</b>을 적거나, 맨 아래에서 <b>새 소제목</b>을 만들 수 있습니다.
+            저장하면 다음 메시지부터 AI 가 다시 읽고 따릅니다.
+          </p>
+          <div id="guide-sections" class="guide-sections"></div>
+          <button id="guide-add" class="btn guide-add" type="button">+ 새 소제목 추가</button>
+        </div>
+      </section>
+
+      <div id="layout" class="layout">
+        <!-- ======================================= 왼쪽: 최근 대화 (X-4) -->
+        <aside id="convos" class="convos">
+          <div class="convos-head">
+            <button id="new-convo" class="btn btn-accent" type="button">+ 새 대화</button>
+          </div>
+          <!-- 2026-12-06: 대화 · 결과물(대화별) · 자료(references/) -->
+          <div id="lib-tabs" class="lib-tabs" role="tablist">
+            <button class="lib-tab is-active" type="button" data-lib="convos">대화</button>
+            <button class="lib-tab" type="button" data-lib="artifacts">결과물</button>
+            <button class="lib-tab" type="button" data-lib="refs">자료</button>
+          </div>
+          <div id="lib-convos" class="lib-panel is-active">
+            <ul id="convo-list" class="convo-list"></ul>
+            <p id="convo-empty" class="hint convo-empty">아직 저장된 대화가 없습니다.</p>
+          </div>
+          <div id="lib-artifacts" class="lib-panel">
+            <div id="artifact-groups" class="lib-list"></div>
+          </div>
+          <div id="lib-refs" class="lib-panel">
+            <ul id="ref-list" class="lib-list files"></ul>
+          </div>
+        </aside>
+
+        <!-- ================================================= 가운데: 대화 -->
+        <div class="main">
+          <!-- -------------------------------------------------- 채팅 -->
+          <div id="update-bar" class="update-bar" hidden>
+            <div class="update-box">
+              <p><strong>이 폴더의 연결 프로그램이 예전 버전입니다.</strong>
+                새 PowerShell 창을 열고 아래 명령을 붙여 넣으면, 자료 · 대화 기록 · md 파일은 그대로 두고
+                연결 프로그램만 바꾼 뒤 다시 켭니다. 새 창에 뜬 연결 코드를 넣으면 새 기능을 쓸 수 있습니다.</p>
+              <div class="update-cmd"><code class="update-code"></code><button type="button" class="btn small update-copy">복사</button></div>
+            </div>
+            <button id="update-close" class="icon" type="button" title="닫기">×</button>
+          </div>
+          <section id="panel-chat" class="panel is-active">
+            <div id="msgs" class="msgs">
+              <p class="notice">
+                위에서 쓸 AI를 고르세요. 처음 고를 때 공식 프로그램을 띄우느라 조금 걸립니다.
+              </p>
+            </div>
+
+            <button id="jump" class="jump" type="button" hidden>↓ 새 메시지</button>
+
+            <div class="composer-wrap">
+              <div id="attached" class="attached" hidden></div>
+              <div class="composer">
+                <input id="file" type="file" multiple hidden />
+                <button id="attach" class="btn" title="파일 첨부" disabled>＋</button>
+                <textarea id="input" rows="1" placeholder="무엇을 도와드릴까요? (Enter 전송 · Shift+Enter 줄바꿈 · 파일은 끌어다 놓으세요)" disabled></textarea>
+                <button id="send" class="btn btn-accent" disabled>보내기</button>
+                <button id="stop" class="btn" hidden>중단</button>
+              </div>
+            </div>
+
+            <div id="drop" class="drop" hidden>여기에 놓으면 references/ 에 보관합니다</div>
+          </section>
+
+          <!-- -------------------------------------- 자료 크게 보기 (2026-12-06) -->
+          <section id="panel-view" class="panel">
+            <div class="viewbar">
+              <button id="view-back" class="btn" type="button">← 대화로</button>
+              <code id="view-name" class="view-name">-</code>
+              <span class="spacer"></span>
+              <button id="view-export" class="btn" type="button">내보내기</button>
+            </div>
+            <div id="view-body" class="viewer"></div>
+          </section>
+
+          <!-- ------------------------------------------------ 터미널 -->
+          <section id="panel-term" class="panel">
+            <div class="termbox">
+              <div class="termbar">
+                <button class="btn btn-dark" data-send="claude">claude</button>
+                <button class="btn btn-dark" data-send="codex">codex</button>
+                <button class="btn btn-dark" id="term-gemini" data-send="agy acp">agy</button>
+                <button class="btn btn-dark" data-send="여기까지 저장해 줘.">저장</button>
+              </div>
+              <div id="term"></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ============================================= 오른쪽: 미리보기 -->
+        <div id="grip" class="grip" title="끌어서 너비 조절"></div>
+
+        <aside id="side" class="side">
+          <div class="side-bar">
+            <div class="tabs" role="tablist">
+              <button class="tab is-active" type="button" data-side="preview">미리보기</button>
+              <button class="tab side-lib" type="button" data-side="artifacts">아티팩트</button>
+              <button class="tab side-lib" type="button" data-side="refs">자료</button>
+            </div>
+            <span class="spacer"></span>
+            <button id="export" class="btn small" type="button" title="만든 파일 형식 그대로 저장" hidden>내보내기</button>
+            <button id="fold" class="btn small fold-btn" type="button" title="미리보기 숨기기">숨기기 ▸</button>
+          </div>
+
+          <section id="side-preview" class="side-panel is-active">
+            <p class="title"><code id="preview-name">-</code> <span id="preview-size"></span></p>
+            <div id="preview-body" class="preview">
+              <p class="hint">AI 가 파일을 만들거나 고치면 여기에 바로 보여 줍니다.</p>
+            </div>
+          </section>
+
+          <!-- 미리보기 창의 아티팩트 · 자료 (2026-12-06). 여기서 고르면 여기 미리보기에 뜹니다. -->
+          <section id="side-artifacts" class="side-panel">
+            <div id="side-artifact-groups" class="lib-list side-list"></div>
+          </section>
+
+          <section id="side-refs" class="side-panel">
+            <ul id="side-ref-list" class="lib-list files side-list"></ul>
+          </section>
+
+          <!-- 진행 기록(SESSION.md) · 파일 목록은 화면에서 뺐습니다 (2026-12-06). AI 끼리 넘겨주는
+               메모라 폴더에만 두고, 화면 코드가 쓰는 자리만 숨겨 둡니다. -->
+          <div hidden>
+            <span id="updated"></span><div id="session"></div>
+            <button id="refresh" type="button"></button><ul id="files"></ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- 화면 안의 작은 확인 상자. 브라우저 기본 confirm() 을 쓰지 않습니다 (X-4). -->
+    <div id="ask" class="ask" hidden>
+      <div class="ask-box" role="dialog" aria-modal="true" aria-labelledby="ask-text">
+        <p id="ask-text">지울까요?</p>
+        <div class="ask-row">
+          <button id="ask-no" class="btn" type="button">아니요</button>
+          <button id="ask-yes" class="btn btn-accent" type="button">네</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/vendor/xterm.js"></script>
+    <script src="/vendor/addon-fit.js"></script>
+    <script src="/vendor/marked.js"></script>
+    <script src="/vendor/purify.js"></script>
+    <script src="/workspace/stream.js"></script>
+    <script src="/workspace/workspace.js"></script>
+  </body>
+</html>

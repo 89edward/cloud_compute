@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>에이전트 폴더 메이커</title>
+    <!--
+      바깥 글꼴을 불러오지 않습니다. CSP 가 style-src 'self' 라 구글 폰트가 막히고,
+      사이트가 남의 서버로 요청을 보내지 않는 쪽이 이 서비스의 약속에도 맞습니다.
+      고정폭 글꼴은 PC 에 있는 것(Consolas · D2Coding)을 씁니다. styles.css 의
+      --mono 를 보세요.
+    -->
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap top-inner">
+        <button id="brand" type="button" class="brand">
+          <span class="brand-mark">◆</span> 에이전트 폴더
+        </button>
+        <nav class="topnav">
+          <button class="navlink is-active" data-view="home" type="button">둘러보기</button>
+          <button class="navlink" data-view="survey" type="button">만들기</button>
+          <button class="navlink" data-view="setup" type="button">AI 준비하기</button>
+          <button class="navlink" data-view="workspace" type="button">워크스페이스</button>
+          <button class="navlink" data-view="lookup" type="button">다시 받기</button>
+          <button class="navlink" data-view="guide" type="button">사용 가이드</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- ========================================================= 홈 -->
+      <section id="view-home" class="view">
+        <div class="block block-dark hero">
+          <h1>설문 8개,<br />폴더 하나.</h1>
+          <p>Claude Code · Codex · Antigravity CLI가 같은 지침과 같은 작업 상태를 읽습니다.</p>
+          <div class="btn-row">
+            <button id="hero-browse" type="button" class="btn btn-light">예시 보기</button>
+            <button id="hero-direct" type="button" class="btn btn-ghost">직접 만들기</button>
+          </div>
+        </div>
+
+        <div class="grid grid-4">
+          <div class="block block-tile">
+            <code>GUIDE.md</code>
+            <p>공통 지침</p>
+          </div>
+          <div class="block block-tile">
+            <code>CLAUDE.md</code>
+            <p>도구별 시작 파일</p>
+          </div>
+          <div class="block block-tile">
+            <code>SESSION.md</code>
+            <p>작업 상태</p>
+          </div>
+          <div class="block block-tile">
+            <code>README.md</code>
+            <p>사용 안내</p>
+          </div>
+        </div>
+
+        <h2 class="block-title">예시</h2>
+        <div id="example-cards" class="grid grid-4"></div>
+
+        <h2 class="block-title">순서</h2>
+        <div class="grid grid-5">
+          <div class="block block-step"><span class="step-n">1</span><p>예시 고르기</p></div>
+          <div class="block block-step"><span class="step-n">2</span><p>설문 고치기</p></div>
+          <div class="block block-step"><span class="step-n">3</span><p>ZIP 받기</p></div>
+          <div class="block block-step"><span class="step-n">4</span><p>폴더에서 acp-term 실행</p></div>
+          <div class="block block-step"><span class="step-n">5</span><p>웹 터미널에서 작업</p></div>
+        </div>
+      </section>
+
+      <!-- =================================================== 예시 상세 -->
+      <section id="view-example" class="view" hidden>
+        <button class="back" type="button" data-view="home">← 예시</button>
+
+        <div class="block block-dark detail-hero">
+          <span class="tag tag-light">팀이 쓴 예시 · AI 호출 없음</span>
+          <h1 id="example-title">예시</h1>
+          <p id="example-tagline"></p>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="block">
+            <h2 class="block-title">질문</h2>
+            <p id="example-question" class="qa-q"></p>
+            <h2 class="block-title">답</h2>
+            <pre id="example-answer" class="qa-a"></pre>
+          </div>
+
+          <div class="block">
+            <h2 class="block-title">지침</h2>
+            <dl class="rules">
+              <div><dt>역할</dt><dd id="example-role"></dd></div>
+              <div><dt>말투</dt><dd id="example-tone"></dd></div>
+              <div><dt>출력</dt><dd id="example-output"></dd></div>
+            </dl>
+            <p id="example-difference" class="note"></p>
+            <div class="btn-row">
+              <button id="example-start" type="button" class="btn btn-accent">이 설정으로 시작</button>
+              <button id="example-copy" type="button" class="btn btn-plain">지침 복사</button>
+              <span id="example-status" class="status" role="status"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================= 설문 -->
+      <section id="view-survey" class="view" hidden>
+        <div id="preset-banner" class="block block-accent preset-banner" hidden>
+          <strong id="preset-banner-name"></strong>
+          <button id="preset-clear" type="button" class="link">예시 값 지우기</button>
+        </div>
+
+        <h1 id="survey-title" class="page-title">설문</h1>
+        <p id="survey-lead" class="page-sub">적은 그대로 지침이 됩니다.</p>
+
+        <form id="survey-form" novalidate>
+          <ol class="questions">
+            <li class="block q" data-field="purpose">
+              <label for="purpose"><span class="q-num">1</span>용도</label>
+              <select id="purpose" name="purpose" required></select>
+            </li>
+
+            <li class="block q" data-field="task">
+              <label for="task"><span class="q-num">2</span>구체적으로 할 일</label>
+              <textarea id="task" name="task" rows="4" maxlength="500" required
+                placeholder="무엇을, 언제까지, 어떤 조건에서 끝내야 하는지"></textarea>
+              <p class="hint"><span id="task-count">0</span>/500 · 최소 20자</p>
+            </li>
+
+            <li class="block q" data-field="level">
+              <label for="level"><span class="q-num">3</span>내 수준</label>
+              <select id="level" name="level" required></select>
+            </li>
+
+            <li class="block q" data-field="outputFormat">
+              <label for="outputFormat"><span class="q-num">4</span>결과 형태</label>
+              <select id="outputFormat" name="outputFormat" required></select>
+            </li>
+
+            <li class="block q" data-field="tone">
+              <label><span class="q-num">5</span>말투와 언어</label>
+              <div class="row">
+                <select id="language" name="language" required></select>
+                <select id="style" name="style" required></select>
+              </div>
+            </li>
+
+            <li class="block q" data-field="constraints">
+              <label for="constraints"><span class="q-num">6</span>지켜야 할 것</label>
+              <textarea id="constraints" name="constraints" rows="2" maxlength="500" required>특별한 제약 없음</textarea>
+              <p class="hint"><span id="constraints-count">0</span>/500</p>
+            </li>
+
+            <li class="block q" data-field="references">
+              <label for="references"><span class="q-num">7</span>참고 자료 <span class="opt">선택</span></label>
+              <input id="references" name="references" type="file" multiple />
+              <p class="hint" id="reference-hint">
+                PDF · 워드 · 한글 · 파워포인트 · 엑셀 · 그림 · 글 파일 · 10개 · 각 30MB · 합계 100MB
+              </p>
+              <p class="hint">
+                PDF · 워드 · 한글 같은 파일은 글자본(<code>.md</code>)을 함께 넣어 드립니다.
+                AI 가 원본을 쪽마다 그림으로 읽지 않아 훨씬 빠릅니다.
+              </p>
+              <ul id="reference-list" class="files"></ul>
+            </li>
+
+            <li class="block q" data-field="tools">
+              <label><span class="q-num">8</span>쓸 AI <span class="req">1개 이상</span></label>
+              <div id="tools" class="tools"></div>
+              <p class="hint">
+                평소 쓰는 구독 계정으로 로그인해서 씁니다. 코딩이 아닌 공부 · 글쓰기에도 쓸 수 있습니다.
+                <button type="button" class="link" data-view="setup">설치 방법</button>
+              </p>
+              <p class="hint">세 AI의 지침 파일이 모두 들어갑니다. 고른 순서대로 안내합니다.</p>
+            </li>
+          </ol>
+
+          <div id="create-errors" class="block block-error" hidden></div>
+
+          <div class="btn-row sticky-actions">
+            <button id="create-submit" type="submit" class="btn btn-accent btn-lg">폴더 만들기</button>
+            <span id="create-status" class="status" role="status"></span>
+          </div>
+        </form>
+      </section>
+
+      <!-- =================================================== 다시 받기 -->
+      <section id="view-lookup" class="view" hidden>
+        <h1 class="page-title">다시 받기</h1>
+        <p class="page-sub">저장된 결과를 읽고 새 링크만 발급합니다.</p>
+
+        <form id="lookup-form" novalidate>
+          <div class="block q">
+            <label for="lookup-request-id">요청 번호</label>
+            <input id="lookup-request-id" type="text" autocomplete="off" required />
+          </div>
+          <div class="block q">
+            <label for="lookup-token">관리 토큰</label>
+            <input id="lookup-token" type="password" autocomplete="off" required />
+          </div>
+          <div class="block q">
+            <label for="lookup-version">버전 <span class="opt">선택</span></label>
+            <select id="lookup-version"><option value="">최신 완료</option></select>
+          </div>
+          <div id="lookup-errors" class="block block-error" hidden></div>
+          <div class="btn-row">
+            <button type="submit" class="btn btn-accent btn-lg">조회</button>
+            <span id="lookup-status" class="status" role="status"></span>
+          </div>
+        </form>
+      </section>
+
+
+      <!-- ================================================ AI 준비하기 -->
+      <section id="view-setup" class="view" hidden>
+        <div class="block block-dark setup-hero">
+          <h1>AI 준비하기</h1>
+          <p>
+            평소 쓰는 구독 계정으로 로그인해서 씁니다. 로그인 정보는 이 사이트로 보내지지 않습니다.
+            각 AI 회사 화면에서 직접 로그인합니다.
+          </p>
+        </div>
+
+        <div class="block">
+          <h2 class="block-title">1 · 먼저 확인</h2>
+          <p class="hint">
+            PowerShell 을 <strong>일반 권한</strong>으로 엽니다. 관리자로 열면 작업 위치가
+            <code>C:\WINDOWS\system32</code> 가 되고, 엉뚱한 폴더를 신뢰할지 묻습니다.
+          </p>
+          <div class="cmd">
+            <code id="setup-check"></code>
+            <button type="button" class="link" data-copy="setup-check">복사</button>
+          </div>
+          <table>
+            <thead><tr><th>항목</th><th>기준</th><th>확인</th></tr></thead>
+            <tbody id="setup-req"></tbody>
+          </table>
+          <p id="setup-disk" class="hint"></p>
+        </div>
+
+        <div class="block block-flush">
+          <div id="setup-tabs" class="filetabs" role="tablist"></div>
+          <div id="setup-card" class="setup-card"></div>
+        </div>
+
+        <!-- U-3. 워크스페이스 화면은 폴더가 아니라 이 사이트가 내려줍니다. -->
+        <div class="block block-accent">
+          <h2 class="block-title">3 · 폴더 받아 시작하기</h2>
+          <ol class="ws-steps">
+            <li>설문을 채우고 <strong>폴더를 받습니다</strong>.</li>
+            <li>받은 ZIP 의 <strong>압축을 풉니다</strong>.</li>
+            <li><code>acp-term/start.cmd</code> 를 더블클릭합니다. 검은 창에 6자리 연결 코드가 뜹니다.</li>
+            <li>저절로 열린 <a href="/workspace">사이트 워크스페이스</a>에 그 <strong>연결 코드를 넣습니다</strong>.</li>
+          </ol>
+          <p class="hint">
+            처음 한 번은 연결 프로그램을 설치하느라 조금 걸립니다. 그 프로그램은
+            <code>%LOCALAPPDATA%\AgentFolderMaker</code> 에 한 번만 설치되고,
+            두 번째 폴더부터는 기다리지 않습니다.
+          </p>
+          <p class="hint">
+            브라우저가 "로컬 네트워크의 기기에 접근" 을 물으면 <strong>허용</strong>해 주세요.
+            화면이 내 PC 의 중계 프로그램에 붙는 데 필요합니다.
+          </p>
+        </div>
+
+        <div class="block">
+          <h2 class="block-title">안 될 때</h2>
+          <table>
+            <thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead>
+            <tbody id="setup-trouble"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================================================= 워크스페이스 -->
+      <section id="view-workspace" class="view" hidden>
+        <div class="block block-dark ws-head">
+          <div>
+            <h1>워크스페이스</h1>
+            <p>
+              브라우저가 이 PC의 <code>acp-term</code> 에 직접 붙습니다. 대화와 파일은
+              AWS를 거치지 않습니다.
+            </p>
+          </div>
+        </div>
+
+        <div class="block block-accent ws-open">
+          <p class="block-title">여는 순서</p>
+          <ol class="ws-steps">
+            <li>설문을 채우고 폴더를 받습니다.</li>
+            <li>받은 폴더의 압축을 풉니다.</li>
+            <li><code>acp-term/start.cmd</code> 를 더블클릭합니다. 검은 창에 6자리 연결 코드가 뜹니다.</li>
+            <li>워크스페이스가 저절로 열립니다. 안 열리면 아래 단추로 엽니다.</li>
+            <li>그 6자리 코드를 넣으면 연결됩니다.</li>
+          </ol>
+          <div class="btn-row">
+            <a class="btn btn-accent" href="/workspace">워크스페이스 열기</a>
+            <span class="hint">말풍선으로 대화하는 채팅 탭과 터미널 탭이 모두 있습니다</span>
+          </div>
+          <p class="hint">
+            처음 한 번은 연결 프로그램을 설치하느라 조금 걸립니다. 그 프로그램은
+            <code>%LOCALAPPDATA%\AgentFolderMaker</code> 에 한 번만 설치되고,
+            두 번째 폴더부터는 기다리지 않습니다.
+          </p>
+          <p class="hint">
+            브라우저가 "로컬 네트워크의 기기에 접근" 을 물으면 허용해 주세요.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================================================= 사용 가이드 (2026-12-06) -->
+      <section id="view-guide" class="view" hidden>
+        <div class="block block-dark guide-hero">
+          <h1>사용 가이드</h1>
+          <p>처음 쓰는 분을 위해 사이트와 워크스페이스의 모든 단추를 순서대로 설명합니다.
+            그림의 빨간 번호와 아래 설명의 번호가 같습니다.</p>
+        </div>
+        <div class="guide-layout">
+          <nav id="guide-toc" class="block guide-toc" aria-label="가이드 목차"></nav>
+          <div id="guide-body" class="guide-body"></div>
+        </div>
+      </section>
+
+      <!-- ======================================================= 결과 -->
+      <section id="result" class="view" hidden>
+        <div class="block block-dark result-hero">
+          <span id="result-mode" class="tag"></span>
+          <h1>폴더가 준비됐습니다</h1>
+          <dl class="meta">
+            <div><dt>요청 번호</dt><dd><code id="meta-request-id"></code> <button type="button" class="link" data-copy="meta-request-id">복사</button></dd></div>
+            <div><dt>버전</dt><dd id="meta-version"></dd></div>
+            <div><dt>상태</dt><dd id="meta-status"></dd></div>
+            <div><dt>보관</dt><dd id="meta-expires"></dd></div>
+          </dl>
+        </div>
+
+        <div id="notice" class="block block-warn" hidden></div>
+
+        <div id="token-box" class="block block-warn" hidden>
+          <h2 class="block-title">관리 토큰 · 한 번만 표시</h2>
+          <p>재생성·재조회에 필요합니다. 지금 복사해 두세요.</p>
+          <div class="token-row">
+            <code id="meta-token"></code>
+            <button type="button" class="link" data-copy="meta-token">복사</button>
+          </div>
+        </div>
+
+        <div id="download-box" class="block block-accent" hidden>
+          <h2 class="block-title">다운로드</h2>
+          <div class="btn-row">
+            <a id="download-link" class="btn btn-accent btn-lg as-link" href="#" download>ZIP 받기</a>
+            <span id="download-expiry" class="status"></span>
+          </div>
+        </div>
+
+        <section id="preview-box" class="block block-flush">
+          <div id="preview-tabs" class="filetabs" role="tablist"></div>
+          <div class="filepane">
+            <div class="filepane-head">
+              <code id="preview-filename"></code>
+              <button id="preview-copy" type="button" class="link">복사</button>
+            </div>
+            <div id="preview-body" class="filebody"></div>
+          </div>
+          <ul id="preview-files" class="filelist"></ul>
+        </section>
+
+        <div id="next-steps" class="block block-dark" hidden>
+          <h2 class="block-title">PC에서 쓰기</h2>
+          <ol id="install-steps"></ol>
+          <div id="handoff" class="handoff"></div>
+        </div>
+
+        <div id="versions-box" class="block" hidden>
+          <h2 class="block-title">버전</h2>
+          <table id="versions-table">
+            <thead><tr><th>버전</th><th>상태</th><th>방식</th><th>완료</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div id="regenerate-box" class="block" hidden>
+          <h2 class="block-title">다시 만들기</h2>
+          <p>설문을 고치면 새 버전이 생기고 이전 버전은 그대로 남습니다.</p>
+          <div class="btn-row">
+            <button id="regenerate-button" type="button" class="btn btn-plain">설문 고치기</button>
+            <span id="regenerate-status" class="status" role="status"></span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap foot">
+      <p>토큰과 링크는 이 탭에만 보관됩니다. 주소와 서버 로그에 남기지 않습니다.</p>
+    </footer>
+
+    <script src="config.js"></script>
+    <script src="options.js"></script>
+    <script src="examples.js"></script>
+    <script src="setup.js"></script>
+    <script src="guide.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

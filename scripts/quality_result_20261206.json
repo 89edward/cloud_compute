@@ -1,0 +1,627 @@
+{
+  "ranAt": "2026-12-06T10:53:11Z",
+  "api": "https://x2ww1krkfi.execute-api.ap-northeast-2.amazonaws.com/prod",
+  "targets": {
+    "format": 19,
+    "reflect": 0.9,
+    "lines": 200
+  },
+  "summary": {
+    "format": 20,
+    "cases": 20,
+    "reflect": 1.0,
+    "needOk": 87,
+    "needTotal": 87,
+    "maxGuideLines": 107
+  },
+  "rows": [
+    {
+      "no": 1,
+      "purpose": "exam_prep",
+      "language": "ko",
+      "status": "COMPLETED",
+      "mode": "ai",
+      "format": true,
+      "needs": [
+        {
+          "need": "시험 범위 1~12주차",
+          "ok": true
+        },
+        {
+          "need": "하루 2시간",
+          "ok": true
+        },
+        {
+          "need": "강의자료 밖 추측 금지",
+          "ok": true
+        },
+        {
+          "need": "일정표 형태",
+          "ok": true
+        }
+      ],
+      "guideLines": 106,
+      "seconds": 10.7,
+      "error": null
+    },
+    {
+      "no": 2,
+      "purpose": "exam_prep",
+      "language": "ko",
+      "status": "COMPLETED",
+      "mode": "ai",
+      "format": true,
+      "needs": [
+        {
+          "need": "스케줄링",
+          "ok": true
+        },
+        {
+          "need": "교착 상태",
+          "ok": true
+        },
+        {
+          "need": "정답과 해설",
+          "ok": true
+        },
+        {
+          "need": "예상 문제 형식",
+          "ok": true
+        }
+      ],
+      "guideLines": 106,
+      "seconds": 8.1,
+      "error": null
+    },
+    {
+      "no": 3,
+      "purpose": "exam_prep",
+      "language": "ko",
+      "status": "COMPLETED",
+      "mode": "ai",
+      "format": true,
+      "needs": [
+        {
+          "need": "3주",
+          "ok": true
+        },
+        {
+          "need": "파트 3·4 리스닝",
+          "ok": true
+        },
+        {
+          "need": "하루 40분",
+          "ok": true
+        },
+        {
+          "need": "단어 하루 20개 이하",
+          "ok": true
+        },
+        {
+          "need": "체크리스트",
+          "ok": true
+        }
+      ],
+      "guideLines": 106,
+      "seconds": 8.1,
+      "error": null
+    },
+    {
+      "no": 4,
+      "purpose": "exam_prep",
+      "language": "ko",
+      "status": "COMPLETED",
+      "mode": "ai",
+      "format": true,
+      "needs": [
+        {
+          "need": "SQL",
+          "ok": true
+        },
+        {
+          "need": "디자인 패턴",
+          "ok": true
+        },
+        {
+          "need": "기출 근거",
+          "ok": true
+        },
+        {
+          "need": "요약",
+          "ok": true
+        }
+      ],
+      "guideLines": 107,
+      "seconds": 8.1,
+      "error": null
+    },
+    {
+      "no": 5,
+      "purpose": "research",
+      "language": "ko",
+      "status": "COMPLETED",
+      "mode": "ai",
+      "format": true,
+      "needs": [
+        {
+          "need": "전기차 충전 인프라",
+          "ok": true
+        },
+        {
+          "need": "지역별 격차",
+          "ok": true
+        },
+        {
+          "need": "출처",
+          "ok": true
+        },
+        {
+          "need": "기준 연도",
+          "ok": true
+        }
+      ],
+      "guideLines": 107,
+      "seconds": 10.4,
+      "error": null
+    },
+    {
+      "no": 6,
+      "purpose": "research",
+      "language": "ko",
+      "status": "COMPLETED",
+      "mode": "ai",
+      "format": true,
+      "needs": [
+        {
+          "need": "수면과 학업",
+          "ok": true
+        },
+        {
+          "need": "논문 5편",
+          "ok": true
+        },
+        {
+          "need": "표본 크기",
+          "ok": true
+        },
+        {
+          "need": "연구 방법",
+          "ok": true
+        }
+      ],
+      "guideLines": 106,
+      "seconds": 13.0,
+      "error": null
+    },
+    {
+      "no": 7,
+      "purpose": "research",
+      "language": "en",
+      "status": "COMPLETED",
+      "mode": "ai",
+      "format": true,
+      "needs": [
+        {
+          "need": "세 DB 비교",
+          "ok": true
+        },
+        {
+          "need": "Firestore·Supabase",
+          "ok": true
+        },
+        {
+          "need": "월 비용",
+          "ok": true
+        },
+        {
+          "need": "1,000명 기준",
+          "ok": true
+        },
+        {
+          "need": "영어로 작성",
+          "ok": true
+        }
+      ],
+      "guideLines": 106,
+      "seconds": 10.4,
+      "error": null
+    },
+    {
+      "no": 8,
+      "purpose": "research",
+      "language": "ko",
+      "status": "COMPLETED",
+      "mode": "ai",
+      "format": true,
+      "needs": [
+        {
+          "need": "카페 창업",
+          "ok": true
+        },
+        {
+          "need": "상권 분석",
+          "ok": true
+        },
+        {
+          "need": "확인할 지표",
+          "ok": true
+        },
+        {
+          "need": "용어 풀이",
+          "ok": true
+        },
+        {
+          "need": "체크리스트",
+          "ok": true
+        }
+      ],
+      "guideLines": 107,
+      "seconds": 10.4,
+      "error": null
+    },
+    {
+      "no": 9,
+      "purpose": "writing",
+      "language": "ko",
+      "status": "COMPLETED",
+      "mode": "ai",
+      "format": true,
+      "needs": [
+        {
+          "need": "서론",
+          "ok": true
+        },
+        {
+          "need": "관련 연구",
+          "ok": true
+        },
+        {
+          "need": "AI 학습 도우미",
+          "ok": true
+        },
+        {
+          "need": "문단 5문장",
+          "ok": true
+        },
+        {
+          "need": "초안",
+          "ok": true
+        }
+      ],
+      "guideLines": 106,
+      "seconds": 7.8,
+      "error": null
+    },
+    {
+      "no": 10,
+      "purpose": "writing",
+      "language": "ko",
+      "status": "COMPLETED",
+      "mode": "ai",
+      "format": true,
+      "needs": [
+        {
+          "need": "자기소개서",
+          "ok": true
+        },
+        {
+          "need": "3문항",
+          "ok": true
+        },
+        {
+          "need": "클라우드 엔지니어",
+          "ok": true
+        },
+        {
+          "need": "700자",
+          "ok": true
+        }
+      ],
+      "guideLines": 106,
+      "seconds": 13.0,
+      "error": null
+    },
+    {
+      "no": 11,
+      "purpose": "writing",
+      "language": "en",
+      "status": "COMPLETED",
+      "mode": "ai",
+      "format": true,
+      "needs": [
+        {
+          "need": "CDN",
+          "ok": true
+        },
+        {
+          "need": "비전공 독자",
+          "ok": true
+        },
+        {
+          "need": "비유 1개",
+          "ok": true
+        },
+        {
+          "need": "전문 용어 피하기",
+          "ok": true
+        },
+        {
+          "need": "영어로 작성",
+          "ok": true
+        }
+      ],
+      "guideLines": 107,
+      "seconds": 7.9,
+      "error": null
+    },
+    {
+      "no": 12,
+      "purpose": "writing",
+      "language": "ko",
+      "status": "COMPLETED",
+      "mode": "ai",
+      "format": true,
+      "needs": [
+        {
+          "need": "공연 홍보",
+          "ok": true
+        },
+        {
+          "need": "인스타그램",
+          "ok": true
+        },
+        {
+          "need": "학교 게시판",
+          "ok": true
+        },
+        {
+          "need": "날짜·장소 맨 앞",
+          "ok": true
+        }
+      ],
+      "guideLines": 106,
+      "seconds": 15.5,
+      "error": null
+    },
+    {
+      "no": 13,
+      "purpose": "coding",
+      "language": "ko",
+      "status": "COMPLETED",
+      "mode": "ai",
+      "format": true,
+      "needs": [
+        {
+          "need": "React",
+          "ok": true
+        },
+        {
+          "need": "Express",
+          "ok": true
+        },
+        {
+          "need": "로그인",
+          "ok": true
+        },
+        {
+          "need": "비밀번호 평문 금지",
+          "ok": true
+        },
+        {
+          "need": "코드와 설명",
+          "ok": true
+        }
+      ],
+      "guideLines": 106,
+      "seconds": 13.0,
+      "error": null
+    },
+    {
+      "no": 14,
+      "purpose": "coding",
+      "language": "ko",
+      "status": "COMPLETED",
+      "mode": "ai",
+      "format": true,
+      "needs": [
+        {
+          "need": "파이썬",
+          "ok": true
+        },
+        {
+          "need": "크롤러",
+          "ok": true
+        },
+        {
+          "need": "CSV 저장",
+          "ok": true
+        },
+        {
+          "need": "robots.txt",
+          "ok": true
+        },
+        {
+          "need": "요청 간격",
+          "ok": true
+        }
+      ],
+      "guideLines": 107,
+      "seconds": 13.0,
+      "error": null
+    },
+    {
+      "no": 15,
+      "purpose": "coding",
+      "language": "ko",
+      "status": "COMPLETED",
+      "mode": "ai",
+      "format": true,
+      "needs": [
+        {
+          "need": "C 언어",
+          "ok": true
+        },
+        {
+          "need": "연결 리스트",
+          "ok": true
+        },
+        {
+          "need": "메모리 누수",
+          "ok": true
+        },
+        {
+          "need": "valgrind",
+          "ok": true
+        }
+      ],
+      "guideLines": 107,
+      "seconds": 7.8,
+      "error": null
+    },
+    {
+      "no": 16,
+      "purpose": "data",
+      "language": "ko",
+      "status": "COMPLETED",
+      "mode": "ai",
+      "format": true,
+      "needs": [
+        {
+          "need": "설문 엑셀",
+          "ok": true
+        },
+        {
+          "need": "300행",
+          "ok": true
+        },
+        {
+          "need": "학년별 만족도",
+          "ok": true
+        },
+        {
+          "need": "그래프 설명",
+          "ok": true
+        }
+      ],
+      "guideLines": 107,
+      "seconds": 5.3,
+      "error": null
+    },
+    {
+      "no": 17,
+      "purpose": "data",
+      "language": "ko",
+      "status": "COMPLETED",
+      "mode": "ai",
+      "format": true,
+      "needs": [
+        {
+          "need": "pandas",
+          "ok": true
+        },
+        {
+          "need": "지하철 승하차",
+          "ok": true
+        },
+        {
+          "need": "시간대별",
+          "ok": true
+        },
+        {
+          "need": "결측치",
+          "ok": true
+        }
+      ],
+      "guideLines": 106,
+      "seconds": 7.9,
+      "error": null
+    },
+    {
+      "no": 18,
+      "purpose": "planning",
+      "language": "ko",
+      "status": "COMPLETED",
+      "mode": "ai",
+      "format": true,
+      "needs": [
+        {
+          "need": "4명 팀",
+          "ok": true
+        },
+        {
+          "need": "8주",
+          "ok": true
+        },
+        {
+          "need": "역할 분담",
+          "ok": true
+        },
+        {
+          "need": "금요일 점검",
+          "ok": true
+        }
+      ],
+      "guideLines": 107,
+      "seconds": 13.0,
+      "error": null
+    },
+    {
+      "no": 19,
+      "purpose": "planning",
+      "language": "ko",
+      "status": "COMPLETED",
+      "mode": "ai",
+      "format": true,
+      "needs": [
+        {
+          "need": "3박 4일",
+          "ok": true
+        },
+        {
+          "need": "제주",
+          "ok": true
+        },
+        {
+          "need": "예산 50만 원",
+          "ok": true
+        },
+        {
+          "need": "대중교통",
+          "ok": true
+        }
+      ],
+      "guideLines": 106,
+      "seconds": 13.0,
+      "error": null
+    },
+    {
+      "no": 20,
+      "purpose": "other",
+      "language": "ko",
+      "status": "COMPLETED",
+      "mode": "ai",
+      "format": true,
+      "needs": [
+        {
+          "need": "아침 30분",
+          "ok": true
+        },
+        {
+          "need": "원서 읽기",
+          "ok": true
+        },
+        {
+          "need": "진행 기록",
+          "ok": true
+        },
+        {
+          "need": "빠진 날 이어 가기",
+          "ok": true
+        }
+      ],
+      "guideLines": 107,
+      "seconds": 10.4,
+      "error": null
+    }
+  ]
+}
