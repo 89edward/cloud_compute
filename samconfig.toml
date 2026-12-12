@@ -1,0 +1,31 @@
+# Deployment settings for the web-terminal site (separate stack from the first one).
+# ASCII only - SAM reads this file with the platform default encoding.
+version = 0.1
+
+[default.deploy.parameters]
+stack_name = "agent-folder-ws-dev"
+region = "ap-northeast-2"
+capabilities = "CAPABILITY_IAM"
+resolve_s3 = true
+confirm_changeset = false
+fail_on_empty_changeset = false
+parameter_overrides = """\
+Provider=gemini \
+AnthropicSecretArn=arn:aws:secretsmanager:ap-northeast-2:464079169755:secret:agent-folder/gemini-HWA1DY \
+AnthropicSecretJsonKey=GEMINI_API_KEY \
+ModelId=gemini-3.8-flash \
+RetentionDays=30 \
+DownloadUrlTtlSeconds=900 \
+DailyGenerationLimit=250 BuildConcurrency=20 ApiFunctionConcurrency=100 \
+ApiRateLimit=50 \
+ApiBurstLimit=100 \
+ApiReadRateLimit=60 ApiReadBurstLimit=120 \
+AlarmEmail=88eunsu@gmail.com \
+LogRetentionDays=30 \
+ExtraAllowedOrigin="" \
+ForceModelError=""\
+"""
+
+[default.build.parameters]
+cached = true
+parallel = true

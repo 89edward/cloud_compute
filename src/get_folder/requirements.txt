@@ -1,0 +1,1 @@
+# GetFolder needs nothing beyond the runtime (boto3) and the shared layer.

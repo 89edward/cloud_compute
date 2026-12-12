@@ -1,0 +1,1008 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  에이전트 폴더 메이커 - CloudFront + S3 (web) / HTTP API + 두 개의 Python Lambda
+  (GenerateFolder, GetFolder) + S3 (data) + DynamoDB.
+
+Parameters:
+  Provider:
+    Type: String
+    Default: anthropic
+    AllowedValues: [anthropic, gemini]
+    Description: >
+      호출할 모델 API. 지시서가 명시한 anthropic 이 기본값이고, gemini 는 같은 설문·같은
+      ZIP 구성을 유지한 채 호출 대상만 바꾼다. 비밀에 넣는 키와 ModelId 도 함께 맞춰야 한다.
+  AnthropicSecretArn:
+    Type: String
+    Description: 이미 만들어 둔 Anthropic API 키 비밀의 ARN. 키 값은 템플릿에 넣지 않는다.
+    AllowedPattern: ^arn:aws[a-zA-Z-]*:secretsmanager:[a-z0-9-]+:\d{12}:secret:.+$
+  AnthropicSecretJsonKey:
+    Type: String
+    Default: ANTHROPIC_API_KEY
+    Description: >
+      비밀이 JSON일 때 키 이름. 평문 비밀이면 무시된다. Gemini 로 배포할 때는
+      GEMINI_API_KEY 처럼 그 비밀에 실제로 들어 있는 키 이름을 넣는다.
+  ModelId:
+    Type: String
+    Description: >
+      실제로 호출할 모델 ID. 그림의 Haiku 5.5는 후보명이므로 계정에서 호출 가능한 ID를 넣고
+      README의 모델 확인 절차로 실호출을 먼저 확인한다.
+    Default: claude-haiku-5-5
+  PromptVersion:
+    Type: String
+    Default: p1
+    Description: 버전 레코드에 남길 프롬프트 버전.
+  RetentionDays:
+    Type: Number
+    Default: 30
+    MinValue: 1
+    MaxValue: 365
+    Description: 입력·결과 보관 일수. S3 수명 주기와 DynamoDB TTL, 조회 만료 검사에 함께 쓰인다.
+  DownloadUrlTtlSeconds:
+    Type: Number
+    Default: 900
+    MinValue: 60
+    MaxValue: 3600
+    Description: 임시 다운로드(서명) URL 유효 시간. 기본 15분.
+  DailyGenerationLimit:
+    Type: Number
+    Default: 200
+    MinValue: 1
+    Description: 하루 생성·재생성 합계 상한. AI 비용 상한을 거는 장치.
+  ClientDailyLimit:
+    Type: Number
+    Default: 10
+    MinValue: 0
+    Description: >
+      브라우저 하나가 하루에 만들 수 있는 폴더 수 (2026-12-06). 0 이면 검사하지 않는다.
+      브라우저는 화면이 처음 만든 무작위 번호로 구분한다.
+  IpDailyLimit:
+    Type: Number
+    Default: 50
+    MinValue: 0
+    Description: >
+      접속 주소 하나가 하루에 만들 수 있는 폴더 수 (2026-12-06). 0 이면 검사하지 않는다.
+      부하 시험처럼 PC 한 대에서 많이 보낼 때는 잠깐 0 으로 두고 배포한다.
+  MonthlyBudgetUsd:
+    Type: Number
+    Default: 10
+    MinValue: 0
+    Description: >
+      한 달 AWS 비용 알림 기준 (달러, 2026-12-06). 실제 비용이 80%, 예상 비용이 100% 를
+      넘으면 AlarmEmail 로 메일이 간다. 0 이면 예산을 만들지 않는다. 계정 전체 비용 기준이다.
+  ReferenceMaxCount:
+    Type: Number
+    Default: 10
+    MinValue: 1
+    MaxValue: 30
+    Description: 설문 한 번에 올릴 수 있는 참고 자료 개수.
+  ReferenceMaxBytes:
+    Type: Number
+    Default: 31457280          # 30MB
+    MinValue: 1024
+    Description: 참고 자료 하나의 크기 상한(바이트). 서명 조건으로 S3 가 직접 거절한다.
+  ReferenceTotalBytes:
+    Type: Number
+    Default: 104857600         # 100MB
+    MinValue: 1024
+    Description: 참고 자료 합계 상한(바이트).
+  UploadUrlTtlSeconds:
+    Type: Number
+    Default: 600
+    MinValue: 60
+    MaxValue: 3600
+    Description: 참고 자료 업로드(서명 POST) 주소 유효 시간. 기본 10분.
+  ApiRateLimit:
+    Type: Number
+    Default: 5
+    Description: 제출(POST) 경로의 초당 요청 수. AI 비용 상한 역할을 겸한다.
+  ApiBurstLimit:
+    Type: Number
+    Default: 10
+    Description: 제출(POST) 경로의 버스트.
+  ApiReadRateLimit:
+    Type: Number
+    Default: 30
+    Description: >
+      조회(GET) 경로의 초당 요청 수. 화면이 2~3초마다 상태를 묻기 때문에 제출과
+      같은 한도를 나눠 쓰면 조회 때문에 제출이 막힌다.
+  ApiReadBurstLimit:
+    Type: Number
+    Default: 60
+    Description: 조회(GET) 경로의 버스트.
+  BuildConcurrency:
+    Type: Number
+    Default: 20
+    MinValue: 2
+    Description: >
+      제작(build-folder) 동시 실행 상한. 대기열에 쌓인 양에 따라 0에서 이 값까지
+      자동으로 늘고 준다. 외부 AI 의 분당 한도를 넘지 않게 거는 장치다.
+      계산식은 docs/scaling.md 참고.
+  ApiFunctionConcurrency:
+    Type: Number
+    Default: 100
+    MinValue: 1
+    Description: >
+      접수·조회 함수의 예약 동시성. 계정 전체 동시 실행 한도(실측 400)를 한 함수가
+      다 쓰지 않게 막는 장치다.
+      너무 낮게 잡으면 그 자체가 병목이 된다. 20 으로 뒀을 때 동시 100 건에서 54 건이
+      Lambda 스로틀로 끊겼다(2026-12-01 측정). 접수는 1초 안에 끝나므로 동시에 몰리는
+      수만큼은 받아 줄 수 있어야 한다. docs/scaling.md 참고.
+  AlarmEmail:
+    Type: String
+    Default: ""
+    Description: 경보를 받을 메일 주소. 비워 두면 알람만 만들고 메일은 보내지 않는다.
+  LogRetentionDays:
+    Type: Number
+    Default: 30
+    AllowedValues: [1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365]
+    Description: CloudWatch 로그 보존 기간.
+  ExtraAllowedOrigin:
+    Type: String
+    Default: ""
+    Description: >
+      로컬 확인용으로 추가 허용할 출처 (예: http://localhost:5173). 람다가 돌려주는
+      응답 헤더에만 반영된다. API Gateway의 프리플라이트(OPTIONS)는 CloudFront 주소만
+      허용하므로, 브라우저에서 다른 출처로 호출하려면 이 값만으로는 부족하다.
+  ForceModelError:
+    Type: String
+    Default: ""
+    AllowedValues: ["", "transient", "format", "all"]
+    Description: >
+      fallback 경로 시연용. 비워 두면 꺼짐. transient · format 이면 첫 AI 만 항상 실패해
+      두 번째 AI(FallbackProvider)가 만든다. all 이면 두 번째 AI 도 실패해 기본 폴더가
+      생성된다. 시연 후 반드시 빈 값으로 되돌린다.
+  FallbackProvider:
+    Type: String
+    Default: anthropic
+    AllowedValues: ["", "anthropic", "gemini"]
+    Description: >
+      두 번째 AI (2026-12-06). 첫 AI 가 한도 · 장애로 끝내 실패하면 이 AI 로 한 번 더 만든다.
+      비워 두면 예전처럼 바로 기본 폴더로 간다. 첫 AI(Provider)와 같으면 쓰지 않는다.
+  FallbackModelId:
+    Type: String
+    Default: claude-haiku-5-5
+    Description: 두 번째 AI 의 모델 ID.
+  FallbackSecretName:
+    Type: String
+    Default: agent-folder/anthropic
+    Description: >
+      두 번째 AI 키를 넣어 둔 Secrets Manager 비밀의 이름. 키 값은 템플릿에 넣지 않는다.
+      비밀이 없으면 두 번째 AI 호출만 실패하고 기본 폴더로 간다.
+  FallbackSecretJsonKey:
+    Type: String
+    Default: ANTHROPIC_API_KEY
+    Description: 그 비밀 JSON 안에서 키가 들어 있는 항목 이름.
+
+Conditions:
+  HasExtraOrigin: !Not [!Equals [!Ref ExtraAllowedOrigin, ""]]
+  HasAlarmEmail: !Not [!Equals [!Ref AlarmEmail, ""]]
+  HasFallback: !Not [!Equals [!Ref FallbackProvider, ""]]
+  MakeBudget: !And
+    - !Condition HasAlarmEmail
+    - !Not [!Equals [!Ref MonthlyBudgetUsd, "0"]]
+
+Globals:
+  Function:
+    Runtime: python3.13
+    MemorySize: 512
+    Architectures: [arm64]
+    Tracing: Active
+
+Resources:
+  # ---------------------------------------------------------------- 정적 화면
+  WebBucket:
+    Type: AWS::S3::Bucket
+    UpdateReplacePolicy: Retain
+    DeletionPolicy: Delete
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+
+  WebBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref WebBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowCloudFrontOacRead
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub "${WebBucket.Arn}/*"
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub "arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${WebDistribution}"
+
+  WebOriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub "${AWS::StackName}-web-oac"
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  # /workspace 처럼 끝에 파일 이름이 없는 주소를 S3 의 index.html 로 바꿔 준다.
+  # 이것이 없으면 /workspace 가 404 로 떨어져 첫 화면이 대신 뜬다.
+  WebIndexFunction:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: !Sub "${AWS::StackName}-web-index"
+      AutoPublish: true
+      FunctionConfig:
+        Comment: Map extensionless paths to index.html
+        Runtime: cloudfront-js-2.0
+      FunctionCode: |
+        function handler(event) {
+          var request = event.request;
+          var uri = request.uri;
+          if (uri.endsWith("/")) {
+            request.uri = uri + "index.html";
+          } else if (!uri.split("/").pop().includes(".")) {
+            request.uri = uri + "/index.html";
+          }
+          return request;
+        }
+
+  # 응답에 붙이는 보안 정책.
+  #
+  # connect-src 에 ws://127.0.0.1:* 와 ws://localhost:* 를 허용하는 것이 핵심이다
+  # (U-1 4번). 워크스페이스 화면은 사이트가 내려주고, 대화와 파일은 그 WebSocket 으로
+  # 내 PC 브릿지와만 오간다. 그 밖의 외부 연결은 설문을 보내는 우리 API 와,
+  # 참고 자료를 올릴 우리 S3 버킷 하나뿐이다 (X-5).
+  WebSecurityHeaders:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub "${AWS::StackName}-web-security"
+        # 받은 폴더의 브릿지가 내보내는 껍데기 페이지가 `/workspace/` 를 fetch 로
+        # 받아 갑니다. 그 페이지 출처는 `http://127.0.0.1:<포트>` 인데 포트를
+        # 사용자가 바꿀 수 있어 정확히 적을 수 없습니다. 그래서 `*` 입니다.
+        #
+        # 열어 주는 것이 없습니다: 여기 있는 파일은 누구나 그냥 GET 할 수 있는
+        # 공개 정적 파일입니다. 쿠키도 안 받습니다(AllowCredentials: false).
+        # 진짜 자물쇠는 API 쪽 CORS 와 브릿지의 연결 코드입니다.
+        CorsConfig:
+          AccessControlAllowCredentials: false
+          AccessControlAllowOrigins:
+            Items: ["*"]
+          AccessControlAllowHeaders:
+            Items: ["*"]
+          AccessControlAllowMethods:
+            Items: [GET, HEAD, OPTIONS]
+          AccessControlMaxAgeSec: 600
+          OriginOverride: true
+        # style-src 에만 'unsafe-inline' 을 둔 이유: xterm.js 가 터미널을 그릴 때
+        # <style> 요소를 직접 만들어 넣는다. 막으면 터미널이 모양 없이 나온다.
+        # 배포 뒤 브라우저 콘솔에서 실제로 막힌 것을 보고 열었다. 스크립트 쪽
+        # (script-src 'self')은 그대로 둔다. 거기가 진짜 위험한 곳이고, 스타일로
+        # 뭔가 빼내려 해도 img-src 와 connect-src 가 바깥으로 나가는 길을 막는다.
+        Comment: CSP for the site; allows only the bridge WebSocket and our own API
+        SecurityHeadersConfig:
+          ContentTypeOptions:
+            Override: true
+          FrameOptions:
+            FrameOption: DENY
+            Override: true
+          ReferrerPolicy:
+            ReferrerPolicy: same-origin
+            Override: true
+          StrictTransportSecurity:
+            AccessControlMaxAgeSec: 31536000
+            IncludeSubdomains: true
+            Override: true
+          ContentSecurityPolicy:
+            Override: true
+            ContentSecurityPolicy: !Sub
+              - >-
+                default-src 'none';
+                script-src 'self';
+                style-src 'self' 'unsafe-inline';
+                font-src 'self';
+                img-src 'self' blob: data:;
+                media-src 'self' blob:;
+                frame-src 'self' blob: http://127.0.0.1:*;
+                worker-src 'self' blob:;
+                connect-src 'self' ${ApiOrigin} ${UploadOrigin} ws://127.0.0.1:* ws://localhost:*;
+                object-src 'none';
+                base-uri 'self';
+                form-action 'self';
+                frame-ancestors 'none'
+              # ApiOrigin 에 `${HttpApi}` 를 쓰지 못하는 이유: 그러면
+              # WebSecurityHeaders -> HttpApi -> WebDistribution(CORS 출처) ->
+              # WebSecurityHeaders 로 고리가 생겨 CloudFormation 이 거절한다.
+              # 그래서 이 지역의 API Gateway 로만 좁힌다. 더 센 잠금장치는 API 쪽
+              # CORS(정확한 사이트 주소 하나)와 `script-src 'self'` 다. 남의 스크립트가
+              # 우리 페이지에서 돌 수 없으니 connect-src 는 겹겹의 한 겹이다.
+              - ApiOrigin: !Sub "https://*.execute-api.${AWS::Region}.${AWS::URLSuffix}"
+                # X-5: 참고 자료는 브라우저가 S3 로 바로 올린다. 그 한 버킷만 허용한다.
+                UploadOrigin: !Sub "https://${DataBucket}.s3.${AWS::Region}.${AWS::URLSuffix}"
+
+  WebDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: !Sub "${AWS::StackName} agent folder maker web"
+        DefaultRootObject: index.html
+        HttpVersion: http2
+        PriceClass: PriceClass_200
+        Origins:
+          - Id: web-s3
+            DomainName: !GetAtt WebBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt WebOriginAccessControl.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ""
+        DefaultCacheBehavior:
+          TargetOriginId: web-s3
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD, OPTIONS]
+          CachedMethods: [GET, HEAD]
+          Compress: true
+          # CachingOptimized
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+          ResponseHeadersPolicyId: !Ref WebSecurityHeaders
+          FunctionAssociations:
+            - EventType: viewer-request
+              FunctionARN: !GetAtt WebIndexFunction.FunctionMetadata.FunctionARN
+        CustomErrorResponses:
+          - ErrorCode: 403
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+          - ErrorCode: 404
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+
+  # ------------------------------------------------------------------- 데이터
+  DataBucket:
+    Type: AWS::S3::Bucket
+    UpdateReplacePolicy: Retain
+    DeletionPolicy: Delete
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      VersioningConfiguration:
+        Status: Enabled
+      # X-5: 브라우저가 참고 자료를 이 버킷으로 바로 올린다. 그 요청이 사이트와
+      # 다른 출처로 가므로 CORS 가 필요하다.
+      #
+      # AllowedOrigins 를 사이트 주소로 좁히지 못하는 이유: 사이트 주소는
+      # WebDistribution 이 만들어진 뒤에야 정해지고, 그 배포는 CSP(WebSecurityHeaders)
+      # 를 참조하고, CSP 는 이 버킷 이름을 참조한다. 좁히면 순환 참조가 된다.
+      #
+      # 넓혀도 되는 이유: 올리기를 실제로 막는 것은 출처가 아니라 **서명**이다.
+      # 서명은 POST /uploads 가 발급하고, 그 API 는 우리 사이트 출처만 받는다.
+      # 서명 안에는 키와 크기 조건이 박혀 있어 다른 경로·다른 크기로는 못 올린다.
+      # 읽기는 아예 허용하지 않는다(GET 없음, 공개 접근 차단).
+      CorsConfiguration:
+        CorsRules:
+          - AllowedOrigins: ["*"]
+            AllowedMethods: [POST]
+            AllowedHeaders: ["*"]
+            MaxAge: 300
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-requests
+            Status: Enabled
+            Prefix: requests/
+            ExpirationInDays: !Ref RetentionDays
+            NoncurrentVersionExpiration:
+              NoncurrentDays: !Ref RetentionDays
+          # 올린 참고 자료 원본 (X-5). 결과 ZIP 안에 사본이 들어가므로
+          # 여기 있는 원본은 보관 기간이 지나면 지운다. 규칙은 requests/ 와 같다.
+          - Id: expire-uploads
+            Status: Enabled
+            Prefix: uploads/
+            ExpirationInDays: !Ref RetentionDays
+            NoncurrentVersionExpiration:
+              NoncurrentDays: !Ref RetentionDays
+          - Id: clean-incomplete-uploads
+            Status: Enabled
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 1
+
+  RequestTable:
+    Type: AWS::DynamoDB::Table
+    UpdateReplacePolicy: Retain
+    DeletionPolicy: Delete
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: expiresAt
+        Enabled: true
+      SSESpecification:
+        SSEEnabled: true
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: false
+
+  # --------------------------------------------------------------------- API
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: prod
+      # CorsConfiguration 안에서는 조건 함수(!If)를 쓰지 않는다.
+      # SAM이 그 경우 CORS 블록을 통째로 망가뜨려(allowOrigins 키가 사라짐)
+      # API에 CORS가 아예 설정되지 않는다. 추가 출처는 Lambda가 직접 에코한다.
+      CorsConfiguration:
+        AllowOrigins:
+          - !Sub "https://${WebDistribution.DomainName}"
+        AllowHeaders: [content-type, authorization, idempotency-key]
+        AllowMethods: [GET, POST, OPTIONS]
+        MaxAge: 300
+      DefaultRouteSettings:
+        ThrottlingRateLimit: !Ref ApiRateLimit
+        ThrottlingBurstLimit: !Ref ApiBurstLimit
+      # 조회는 화면이 2~3초마다 부른다. 제출과 한도를 나눈다.
+      RouteSettings:
+        "GET /folders/{requestId}":
+          ThrottlingRateLimit: !Ref ApiReadRateLimit
+          ThrottlingBurstLimit: !Ref ApiReadBurstLimit
+        # 업로드 주소 발급은 제출과 같은 한도를 쓴다 (기본값과 같지만 명시해 둔다).
+        "POST /uploads":
+          ThrottlingRateLimit: !Ref ApiRateLimit
+          ThrottlingBurstLimit: !Ref ApiBurstLimit
+      AccessLogSettings:
+        DestinationArn: !GetAtt ApiAccessLogGroup.Arn
+        # 설문 원문·토큰·서명 URL은 남기지 않는다. 쿼리 문자열도 제외한다.
+        Format: >-
+          {"requestTime":"$context.requestTime","routeKey":"$context.routeKey","status":"$context.status","integrationStatus":"$context.integrationStatus","responseLatency":"$context.responseLatency","requestId":"$context.requestId"}
+
+  ApiAccessLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/apigateway/${AWS::StackName}-http-api"
+      RetentionInDays: !Ref LogRetentionDays
+
+  # 의존성이 없는 순수 파이썬 레이어이므로 BuildMethod를 주지 않는다.
+  # sam build가 ContentUri를 그대로 복사한다.
+  CommonLayer:
+    Type: AWS::Serverless::LayerVersion
+    Metadata:
+      BuildMethod: python3.13
+    Properties:
+      LayerName: !Sub "${AWS::StackName}-common"
+      ContentUri: src/layers/common
+      CompatibleRuntimes: [python3.13]
+      CompatibleArchitectures: [arm64]
+      RetentionPolicy: Delete
+
+  # ------------------------------------------------- 1번 업무 함수: 생성/재생성
+  GenerateFolderRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: generate-folder
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # 접수만 하므로 AI 키가 필요 없다. 그 권한은 build-folder 로 옮겼다.
+              # 설문(input.json)만 쓴다. ZIP 을 쓸 권한은 주지 않는다.
+              - Sid: PutInputJsonOnly
+                Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub "${DataBucket.Arn}/requests/*/input.json"
+              # X-5: 참고 자료 업로드 주소를 서명한다. 서명은 이 역할의 권한으로
+              # 쓰이므로 uploads/ 아래 쓰기 권한이 필요하다. requests/ 는 못 건든다.
+              - Sid: PutReferenceUploads
+                Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub "${DataBucket.Arn}/uploads/*"
+              # 제작 대기열에 넣는다.
+              - Sid: SendToBuildQueue
+                Effect: Allow
+                Action: sqs:SendMessage
+                Resource: !GetAtt BuildQueue.Arn
+              # 멱등 재요청이 이미 끝난 버전을 물으면 링크를 서명해 돌려준다.
+              - Sid: GetResultZipOnly
+                Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub "${DataBucket.Arn}/requests/*/agent-folder.zip"
+              - Sid: RequestTableAccess
+                Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:Query
+                  - dynamodb:PutItem
+                  - dynamodb:UpdateItem
+                Resource: !GetAtt RequestTable.Arn
+              - Sid: OwnLogsOnly
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${AWS::StackName}-generate-folder:*"
+              - Sid: Tracing
+                Effect: Allow
+                Action:
+                  - xray:PutTraceSegments
+                  - xray:PutTelemetryRecords
+                Resource: "*"
+
+  GenerateFolderLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${AWS::StackName}-generate-folder"
+      RetentionInDays: !Ref LogRetentionDays
+
+  GenerateFolderFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: GenerateFolderLogGroup
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-generate-folder"
+      CodeUri: src/generate_folder/
+      Handler: app.lambda_handler
+      # 접수만 하므로 짧다. AI 를 기다리지 않는다.
+      Timeout: 15
+      MemorySize: 1024
+      ReservedConcurrentExecutions: !Ref ApiFunctionConcurrency
+      Role: !GetAtt GenerateFolderRole.Arn
+      Layers: [!Ref CommonLayer]
+      Environment:
+        Variables:
+          DATA_BUCKET: !Ref DataBucket
+          TABLE_NAME: !Ref RequestTable
+          BUILD_QUEUE_URL: !Ref BuildQueue
+          MODEL_ID: !Ref ModelId
+          PROMPT_VERSION: !Ref PromptVersion
+          RETENTION_DAYS: !Ref RetentionDays
+          DOWNLOAD_URL_TTL: !Ref DownloadUrlTtlSeconds
+          DAILY_GENERATION_LIMIT: !Ref DailyGenerationLimit
+          CLIENT_DAILY_LIMIT: !Ref ClientDailyLimit
+          IP_DAILY_LIMIT: !Ref IpDailyLimit
+          # 주소 · 브라우저 번호를 알아볼 수 없게 바꿀 때 섞는 값. 스택마다 다르다.
+          QUOTA_SALT: !Ref AWS::StackId
+          REFERENCE_MAX_COUNT: !Ref ReferenceMaxCount
+          REFERENCE_MAX_BYTES: !Ref ReferenceMaxBytes
+          REFERENCE_TOTAL_BYTES: !Ref ReferenceTotalBytes
+          UPLOAD_URL_TTL: !Ref UploadUrlTtlSeconds
+          MAX_INPUT_TOKENS: 6000
+          # 제작이 끝나기 전에 '멈춘 것'으로 보지 않도록 제작 제한 시간보다 크게 둔다.
+          STUCK_AFTER_SECONDS: 300
+          METRIC_NAMESPACE: !Sub "${AWS::StackName}"
+          ALLOWED_ORIGINS: !If
+            - HasExtraOrigin
+            - !Sub "https://${WebDistribution.DomainName},${ExtraAllowedOrigin}"
+            - !Sub "https://${WebDistribution.DomainName}"
+      Events:
+        Create:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Method: POST
+            Path: /folders
+        Regenerate:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Method: POST
+            Path: /folders/{requestId}/regenerate
+        # X-5: 참고 자료를 S3 로 바로 올릴 주소를 발급한다. 파일 본문은
+        # 이 경로를 지나가지 않는다.
+        Uploads:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Method: POST
+            Path: /uploads
+
+  # ------------------------------------------------------------ 제작 대기열
+  # 접수와 제작을 나누는 장치. 사용자가 몰려도 요청은 여기에 쌓일 뿐 실패하지 않는다.
+  BuildQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub "${AWS::StackName}-build"
+      MessageRetentionPeriod: 86400          # 1일
+      # 제작 제한 시간(120초)의 6배. 처리 중인 메시지를 남에게 다시 주지 않는다.
+      VisibilityTimeout: 720
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt BuildDeadLetterQueue.Arn
+        maxReceiveCount: 3
+      SqsManagedSseEnabled: true
+
+  BuildDeadLetterQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub "${AWS::StackName}-build-dlq"
+      MessageRetentionPeriod: 1209600        # 14일
+      SqsManagedSseEnabled: true
+
+  # ------------------------------------------------- 3번 업무 함수: 폴더 제작
+  BuildFolderRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: build-folder
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # AI 키는 이제 이 함수만 읽는다.
+              - Sid: ReadOneSecret
+                Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: !Ref AnthropicSecretArn
+              # 두 번째 AI 의 키 (2026-12-06). 이름으로 정한 그 비밀 하나만.
+              - !If
+                - HasFallback
+                - Sid: ReadFallbackSecret
+                  Effect: Allow
+                  Action: secretsmanager:GetSecretValue
+                  Resource: !Sub "arn:${AWS::Partition}:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:${FallbackSecretName}-*"
+                - !Ref AWS::NoValue
+              - Sid: ReadInputJson
+                Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub "${DataBucket.Arn}/requests/*/input.json"
+              # X-5: 올린 참고 자료 원본을 읽어 ZIP 에 넣는다.
+              - Sid: ReadReferenceUploads
+                Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub "${DataBucket.Arn}/uploads/*"
+              - Sid: PutResultZip
+                Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub "${DataBucket.Arn}/requests/*"
+              - Sid: RequestTableAccess
+                Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:Query
+                  - dynamodb:PutItem
+                  - dynamodb:UpdateItem
+                Resource: !GetAtt RequestTable.Arn
+              - Sid: ConsumeBuildQueue
+                Effect: Allow
+                Action:
+                  - sqs:ReceiveMessage
+                  - sqs:DeleteMessage
+                  - sqs:GetQueueAttributes
+                Resource: !GetAtt BuildQueue.Arn
+              - Sid: OwnLogsOnly
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${AWS::StackName}-build-folder:*"
+              - Sid: Tracing
+                Effect: Allow
+                Action:
+                  - xray:PutTraceSegments
+                  - xray:PutTelemetryRecords
+                Resource: "*"
+
+  BuildFolderLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${AWS::StackName}-build-folder"
+      RetentionInDays: !Ref LogRetentionDays
+
+  BuildFolderFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: BuildFolderLogGroup
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-build-folder"
+      CodeUri: src/build_folder/
+      Handler: app.lambda_handler
+      Timeout: 120
+      # X-5: 참고 자료 100MB 를 읽어 글자를 뽑고 ZIP 으로 묶는다. 메모리를
+      # 올리면 CPU 도 함께 올라가서 압축이 빨라진다.
+      MemorySize: 1536
+      EphemeralStorage:
+        Size: 1024
+      Role: !GetAtt BuildFolderRole.Arn
+      Layers: [!Ref CommonLayer]
+      Environment:
+        Variables:
+          DATA_BUCKET: !Ref DataBucket
+          TABLE_NAME: !Ref RequestTable
+          SECRET_ARN: !Ref AnthropicSecretArn
+          SECRET_JSON_KEY: !Ref AnthropicSecretJsonKey
+          MODEL_PROVIDER: !Ref Provider
+          MODEL_ID: !Ref ModelId
+          PROMPT_VERSION: !Ref PromptVersion
+          RETENTION_DAYS: !Ref RetentionDays
+          REFERENCE_MAX_COUNT: !Ref ReferenceMaxCount
+          REFERENCE_MAX_BYTES: !Ref ReferenceMaxBytes
+          REFERENCE_TOTAL_BYTES: !Ref ReferenceTotalBytes
+          MAX_INPUT_TOKENS: 6000
+          MAX_OUTPUT_TOKENS: 2000
+          SAVE_RESERVE_MS: 8000
+          MODEL_READ_TIMEOUT: 20
+          METRIC_NAMESPACE: !Sub "${AWS::StackName}"
+          FORCE_MODEL_ERROR: !Ref ForceModelError
+          FALLBACK_PROVIDER: !Ref FallbackProvider
+          FALLBACK_MODEL_ID: !Ref FallbackModelId
+          FALLBACK_SECRET_ARN: !Ref FallbackSecretName
+          FALLBACK_SECRET_JSON_KEY: !Ref FallbackSecretJsonKey
+          ALLOWED_ORIGINS: !If
+            - HasExtraOrigin
+            - !Sub "https://${WebDistribution.DomainName},${ExtraAllowedOrigin}"
+            - !Sub "https://${WebDistribution.DomainName}"
+      Events:
+        Build:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt BuildQueue.Arn
+            BatchSize: 1
+            # 이용자가 늘면 대기열에 쌓인 양에 따라 SQS 가 실행 수를 0에서 이 값까지
+            # 자동으로 올린다. 이것이 이용자 수에 따른 동적 할당이다.
+            ScalingConfig:
+              MaximumConcurrency: !Ref BuildConcurrency
+
+  # ---------------------------------------------------- 2번 업무 함수: 재조회
+  GetFolderRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: get-folder
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # 읽기 전용. Secrets Manager 권한도, 쓰기 권한도 없다.
+              - Sid: ReadRequestTable
+                Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:Query
+                Resource: !GetAtt RequestTable.Arn
+              - Sid: GetResultZipOnly
+                Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub "${DataBucket.Arn}/requests/*/agent-folder.zip"
+              - Sid: OwnLogsOnly
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${AWS::StackName}-get-folder:*"
+              - Sid: Tracing
+                Effect: Allow
+                Action:
+                  - xray:PutTraceSegments
+                  - xray:PutTelemetryRecords
+                Resource: "*"
+
+  GetFolderLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${AWS::StackName}-get-folder"
+      RetentionInDays: !Ref LogRetentionDays
+
+  GetFolderFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: GetFolderLogGroup
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-get-folder"
+      ReservedConcurrentExecutions: !Ref ApiFunctionConcurrency
+      CodeUri: src/get_folder/
+      Handler: app.lambda_handler
+      Timeout: 15
+      MemorySize: 512
+      Role: !GetAtt GetFolderRole.Arn
+      Layers: [!Ref CommonLayer]
+      Environment:
+        Variables:
+          DATA_BUCKET: !Ref DataBucket
+          TABLE_NAME: !Ref RequestTable
+          RETENTION_DAYS: !Ref RetentionDays
+          DOWNLOAD_URL_TTL: !Ref DownloadUrlTtlSeconds
+          METRIC_NAMESPACE: !Sub "${AWS::StackName}"
+          ALLOWED_ORIGINS: !If
+            - HasExtraOrigin
+            - !Sub "https://${WebDistribution.DomainName},${ExtraAllowedOrigin}"
+            - !Sub "https://${WebDistribution.DomainName}"
+      Events:
+        Get:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Method: GET
+            Path: /folders/{requestId}
+
+  # ---------------------------------------------------------------- 경보
+  # 병목이 생겨도 팀이 모르면 소용이 없다. 다섯 가지만 본다.
+  AlarmTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub "${AWS::StackName}-alarms"
+
+  AlarmTopicSubscription:
+    Type: AWS::SNS::Subscription
+    Condition: HasAlarmEmail
+    Properties:
+      TopicArn: !Ref AlarmTopic
+      Protocol: email
+      Endpoint: !Ref AlarmEmail
+
+  QueueBacklogAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "${AWS::StackName}-queue-backlog"
+      AlarmDescription: 처리 속도보다 요청이 많다. BuildConcurrency 를 올릴지 판단한다.
+      Namespace: AWS/SQS
+      MetricName: ApproximateAgeOfOldestMessage
+      Dimensions:
+        - Name: QueueName
+          Value: !GetAtt BuildQueue.QueueName
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 5
+      Threshold: 120
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlarmTopic]
+
+  DeadLetterAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "${AWS::StackName}-dead-letter"
+      AlarmDescription: 끝내 만들지 못한 요청이 있다.
+      Namespace: AWS/SQS
+      MetricName: ApproximateNumberOfMessagesVisible
+      Dimensions:
+        - Name: QueueName
+          Value: !GetAtt BuildDeadLetterQueue.QueueName
+      Statistic: Maximum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlarmTopic]
+
+  FallbackSurgeAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "${AWS::StackName}-fallback-surge"
+      AlarmDescription: AI 호출이 계속 실패해 기본 폴더가 늘고 있다 (한도 · 장애).
+      Namespace: !Sub "${AWS::StackName}"
+      MetricName: FallbackCount
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlarmTopic]
+
+  ApiServerErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "${AWS::StackName}-api-5xx"
+      AlarmDescription: 접수 단계에서 서버 오류가 나고 있다.
+      Namespace: AWS/ApiGateway
+      MetricName: 5xx
+      Dimensions:
+        - Name: ApiId
+          Value: !Ref HttpApi
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlarmTopic]
+
+  DailyQuotaAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "${AWS::StackName}-daily-quota"
+      AlarmDescription: 오늘 생성 수가 하루 한도의 80% 에 닿았다.
+      Namespace: !Sub "${AWS::StackName}"
+      MetricName: DailyQuotaUsedPercent
+      Statistic: Maximum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 80
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlarmTopic]
+
+  # 비용 관리 (2026-12-06): 한 달 AWS 비용이 기준을 넘을 듯하면 메일을 보낸다.
+  # 하루 생성 한도 · 사람별 한도가 AI 비용을 막고, 이 예산 알림이 AWS 쪽 비용을 지켜본다.
+  MonthlyCostBudget:
+    Type: AWS::Budgets::Budget
+    Condition: MakeBudget
+    Properties:
+      Budget:
+        BudgetName: !Sub "${AWS::StackName}-monthly"
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit:
+          Amount: !Ref MonthlyBudgetUsd
+          Unit: USD
+      NotificationsWithSubscribers:
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 80
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref AlarmEmail
+        - Notification:
+            NotificationType: FORECASTED
+            ComparisonOperator: GREATER_THAN
+            Threshold: 100
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref AlarmEmail
+
+Outputs:
+  WebUrl:
+    Description: 브라우저로 접속할 HTTPS 주소 (CloudFront)
+    Value: !Sub "https://${WebDistribution.DomainName}"
+  ApiBaseUrl:
+    Description: web/config.js 의 apiBaseUrl 에 넣을 값
+    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/prod"
+  WebBucketName:
+    Description: 정적 파일을 올릴 버킷
+    Value: !Ref WebBucket
+  DataBucketName:
+    Description: 입력 JSON과 결과 ZIP을 저장하는 버킷
+    Value: !Ref DataBucket
+  TableName:
+    Value: !Ref RequestTable
+  GenerateFolderFunctionName:
+    Value: !Ref GenerateFolderFunction
+  GetFolderFunctionName:
+    Value: !Ref GetFolderFunction
+  BuildQueueUrl:
+    Description: 제작 대기열 주소
+    Value: !Ref BuildQueue
+  BuildFolderFunctionName:
+    Value: !Ref BuildFolderFunction
+  DistributionId:
+    Description: 정적 파일 교체 후 캐시 무효화에 쓴다
+    Value: !Ref WebDistribution

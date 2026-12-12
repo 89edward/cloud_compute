@@ -1,0 +1,8 @@
+# Shared layer. Standard library plus the boto3 the Lambda runtime provides.
+# (anthropic lives in the build-folder package only.)
+#
+# X-5 reference text extraction. Both are pure Python, so building an arm64
+# layer on Windows works. No C extensions such as lxml on purpose: Word,
+# PowerPoint, Excel and HWPX are read as ZIP+XML with the standard library.
+pypdf==6.13.3
+olefile==0.47

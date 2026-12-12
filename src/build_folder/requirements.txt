@@ -1,0 +1,4 @@
+# BuildFolder calls the model (2026-12-06: the Claude fallback needs the SDK here).
+# Pinned: 1.17.0 re-exports Timeout and was verified against this code.
+# When bumping, re-run "sam build" and check that "from anthropic import Anthropic, Timeout" still resolves.
+anthropic==1.17.0
