@@ -1,0 +1,39 @@
+# Copy to samconfig.toml and fill in your values.
+# samconfig.toml is gitignored because it holds the account and secret ARN.
+#
+# ASCII ONLY. SAM reads this file with the platform default encoding, so a
+# non-ASCII comment makes "sam deploy" fail with:
+#   UnicodeDecodeError: 'cp949' codec can't decode byte ...
+#
+# Provider: "anthropic" (default, what the spec names) or "gemini".
+#   anthropic -> AnthropicSecretJsonKey=ANTHROPIC_API_KEY, ModelId=claude-haiku-5-5
+#   gemini    -> AnthropicSecretJsonKey=GEMINI_API_KEY,    ModelId=gemini-2.5-flash
+#
+# Empty values must be quoted (ExtraAllowedOrigin=""), otherwise SAM's
+# parameter parser drops the whole entry.
+version = 0.1
+
+[default.deploy.parameters]
+stack_name = "agent-folder-maker-dev"
+region = "ap-northeast-2"
+capabilities = "CAPABILITY_IAM"
+resolve_s3 = true
+confirm_changeset = true
+parameter_overrides = """\
+Provider=anthropic \
+AnthropicSecretArn=arn:aws:secretsmanager:ap-northeast-2:111122223333:secret:agent-folder/anthropic-XXXXXX \
+AnthropicSecretJsonKey=ANTHROPIC_API_KEY \
+ModelId=claude-haiku-5-5 \
+RetentionDays=30 \
+DownloadUrlTtlSeconds=900 \
+DailyGenerationLimit=200 \
+ApiRateLimit=5 \
+ApiBurstLimit=10 \
+LogRetentionDays=30 \
+ExtraAllowedOrigin="" \
+ForceModelError=""\
+"""
+
+[default.build.parameters]
+cached = true
+parallel = true
