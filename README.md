@@ -77,7 +77,7 @@ AWS 서비스입니다.
 | 부하 시험 · 확장 설계 | [`scripts/load_compare.md`](scripts/load_compare.md) · [`docs/scaling.md`](docs/scaling.md) |
 | 환경변수 이름 | [`.env.example`](.env.example) |
 | 최종 발표 자료 | `docs/발표자료.pdf` |
-| 백업 시연 영상 (3분) | [영상 링크 넣기] |
+| 백업 시연 영상 (3분) | [영상 다운](https://drive.google.com/file/d/1RB4YUvQm7HYjrT5x328k08jE6BiGgKEs/view?usp=sharing) |
 
 ### 저장소 구조 (수행안내서 권장 구조와 대응)
 
